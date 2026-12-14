@@ -1221,6 +1221,41 @@ Every class's "How to play" tips were rewritten from the priority lists in
 it is all or nothing. The core rules' example round and the cast timing use
 a 2-round Firebolt. See the handoff for the list.
 
+## The lab, 2026-12-13
+
+A set of test fights for measuring only (`lab/fights/`, `uv run fastcombat
+lab`; the README says how to read it). No game number changed. The first
+run is kept nowhere in the repo (`out/` is not checked in): run it again to
+see it.
+
+What was decided while building it. The owner may want any of these
+another way:
+
+- **Lab fights are sized by hand** so the full party wins most of them in
+  about 13 to 25 rounds (the long haul: 40). They are not balanced fights
+  and their numbers mean nothing for the table.
+- **"Without a hero" is a man down**: three heroes in a fight made for
+  four, as in the `needed:` check. The fight is not made smaller.
+- **Sloppy play** is one mistake in four act steps, for every hero. A
+  mistake is a plain auto-attack on the nearest enemy (or nothing, if none
+  is in reach). Moving is never a mistake, and a cast that is going is not
+  dropped. The share is `sloppy` in `lab/lab.toml`.
+- **Low HP** is under 30% and still up, counted at the end of each round
+  (after the GM turn). A downed hero is not "low"; that is in "times down".
+- **Squares walked** counts the move step only. Blink, Shadowstep, Intercede
+  and Grip are not walking.
+- **Too poor to act** is the old "starved": less resource than the hero's
+  cheapest ability that costs anything.
+- **Left out on purpose:** damage on the main target against the rest. One
+  tough enemy, the dummy and the pack answer that more plainly.
+- **Three enemy moves only the lab uses**: a blast aimed at a hero's square
+  (`aim = "hero"`), a `pulse` that hits every hero and cannot be dodged or
+  broken, and a plain hit that stuns (`stun_cards`). They are not in the
+  player rules. If one goes into a real fight, the core rules need it.
+- Two things asked for were built from what was there: the enemy healer is
+  the shaman's mend (it heals a boss only, so the fight has a boss), and
+  the casters are a ranged boss with an announced heavy hit plus poisoners.
+
 ## Needs a decision
 
 These are things numbers alone could not fix well. Each needs a change

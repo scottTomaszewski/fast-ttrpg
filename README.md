@@ -85,6 +85,73 @@ usage file again).
 party (`--party guardian,rogue,rogue`), the first seed, and `--json PATH` to
 save the results to a file.
 
+## The lab: many test fights at once
+
+One fight cannot say how the classes do in every kind of fight. The lab
+plays a whole set of test fights, each built to stress one thing: one
+tough enemy, a pack, enemies that stun, damage nobody can dodge, and so
+on. Lab fights are for measuring only. Nobody plays them at the table.
+
+    uv run fastcombat lab
+
+It plays every scenario with every party (about 80 rows of 500 fights,
+about two minutes), prints the tables, and saves the run to
+`out/lab/latest.json`.
+
+To see what a change does, save a run, make the change, and compare:
+
+    uv run fastcombat lab --save before
+    # ...change a number or a rule...
+    uv run fastcombat lab --compare before
+
+The last part of the output then lists only what moved, one line for each
+row, like `pack/full: win 99% -> 81% (-18), dmg mage 9.0 -> 6.2 (-2.8)`.
+`--set abilities.meteor.cost=14` tries a number for one run, as in the
+other commands. `--only pack,dummy` plays just those scenarios, `--n 200`
+plays fewer fights, and `--show no_druid` prints the per-hero tables for
+another party.
+
+### Reading the tables
+
+Scenarios go down the side. A row is one scenario played by one party.
+
+- **The fight**: how it went for the full party. `win`, how many `rounds`,
+  `HP left` (the party's HP at the end as a share of full: low means it
+  was close), `heal/rd` (HP healed each round), `wasted` (healing that
+  went past full HP), `foes out` (enemy turns lost to a stun, sap or
+  sheep), and `stunned` (hero turns lost to a stun).
+- **Wins, by party**: the same fight with other parties. `sloppy` is the
+  full party where each hero makes a mistake one turn in four (a plain
+  auto-attack instead of the best thing to do). `no_druid` and the like
+  have that hero left out. That is a man down, three heroes in a fight
+  made for four, not a party built without that class.
+- **Per hero**, for the full party: damage done each round, HP lost each
+  round, the share of rounds spent under 30% HP, times down in a fight,
+  squares walked each round, and the share of rounds too poor to pay for
+  any ability. The `dummy` scenario has two more lines: the tank with the
+  Rogue only, and the tank with the Mage only.
+
+The run ends with a line on luck: how far off a number can be just from
+the dice. With 500 fights, a win rate can be off by about 4 points, and
+damage a round by about half a point. Smaller changes than that mean
+nothing. `--compare` already leaves them out: it lists a number only when
+the change is more than three standard errors, and at least 3 points for
+a share or 0.3 for anything else (`[compare]` in `lab/lab.toml`). Two runs
+play the same seeds, so running twice with no change moves nothing.
+
+### Adding a scenario
+
+Write a fight file in `lab/fights/` (the same form as `game/fights/`) and
+add it under `[scenarios.NAME]` in `lab/lab.toml` with one line on what it
+stresses. The parties, the number of fights and the sloppy share are in
+that file too. Lab fights are kept out of `game/fights/` on purpose: a
+fight there gets a rules page.
+
+Enemies can do three things only lab fights use so far: a blast with
+`aim = "hero"` lands around a random hero instead of around the boss, a
+`pulse` hits every hero each time it comes up and cannot be dodged or
+broken, and an enemy with `stun_cards` stuns the hero it hits.
+
 ## Tests
 
     uv run pytest -q -W error     # the quick tests, a few seconds

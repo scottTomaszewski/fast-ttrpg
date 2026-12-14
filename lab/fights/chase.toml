@@ -1,5 +1,6 @@
 # A lab fight. For measuring only: nobody plays this at the table.
-# Fast hunters that go straight for the soft heroes: does anyone run, and does it help?
+# Fast hunters that go straight for the soft heroes. Two start close, and more
+# come in behind the party every 3 rounds: does anyone run, and does it help?
 name = "The chase"
 width = 16
 height = 12
@@ -13,34 +14,46 @@ druid = [1, 7]
 mage = [1, 5]
 
 [enemy_types.hunter]
-hp = 40
-damage = 9
+hp = 32
+damage = 6
 move = 7
 range = 1
 prefers = "backline"
 
 [[spawns]]
 type = "hunter"
-pos = [11, 2]
+pos = [8, 3]
 
 [[spawns]]
 type = "hunter"
-pos = [11, 5]
+pos = [8, 9]
 
 [[spawns]]
 type = "hunter"
-pos = [11, 8]
+pos = [0, 0]
+round = 3
 
 [[spawns]]
 type = "hunter"
-pos = [11, 10]
+pos = [0, 11]
+round = 3
 
 [[spawns]]
 type = "hunter"
-pos = [15, 4]
+pos = [0, 1]
 round = 6
 
 [[spawns]]
 type = "hunter"
-pos = [15, 8]
+pos = [0, 10]
 round = 6
+
+[[spawns]]
+type = "hunter"
+pos = [15, 0]
+round = 9
+
+[[spawns]]
+type = "hunter"
+pos = [15, 11]
+round = 9

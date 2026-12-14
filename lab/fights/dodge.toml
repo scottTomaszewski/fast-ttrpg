@@ -1,5 +1,5 @@
 # A lab fight. For measuring only: nobody plays this at the table.
-# Movement forced by area attacks: every other round the boss marks a blast on a
+# Movement forced by area attacks: every round the boss marks a blast on a
 # random hero's square, and now and then one around itself.
 name = "Dodge the fire"
 width = 16
@@ -38,6 +38,6 @@ name = "fire_rain"     # announced blast on a random hero's square
 kind = "blast"
 aim = "hero"
 first = 1
-every = 2
+every = 1
 radius = 2
 dice = [5, 6]
