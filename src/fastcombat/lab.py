@@ -458,8 +458,9 @@ def lab_command(args, overrides: dict[str, object]) -> int:
     OUT.mkdir(parents=True, exist_ok=True)
     text = json.dumps(results, indent=1) + "\n"
     for name in ["latest", *([args.save] if args.save else [])]:
-        (OUT / f"{name}.json").write_text(text)
-        print(f"Saved to {(OUT / f'{name}.json').relative_to(ROOT)}")
+        path = OUT / f"{name}.json"
+        path.write_text(text)
+        print(f"Saved to {path.relative_to(ROOT) if path.is_relative_to(ROOT) else path}")
 
     if old is not None:
         print()
