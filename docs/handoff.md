@@ -1,59 +1,82 @@
-# Where the work stands (2026-11-27)
+# Where the work stands (2026-12-13)
 
 Delete or rewrite this file when the work below is done.
 
-## Done
-- The design, the simulator, the report and checks, and the player rules in
-  `rules/` (made from the numbers). The full kit for four classes and the
-  Ogre Warlord fight, retuned in D4, D4b and D4c. Details: `docs/tuning-log.md`.
-- D4c (2026-11-27), the owner's decisions:
-  - **Firebolt is a 2-round cast**, all or nothing. It is now 6d6 for 9
-    mana: a whole Volley's damage in two of her act steps instead of three, for
-    more mana. The
-    Mage starts one only with a whole Volley's mana to spare and no enemy
-    able to walk up to her, and lets it go to Disrupt or get away.
-  - **Evocation's band 0.3 to 2** is the owner's.
-  - **One of each is not the game:** a class's bands are reached with its
-    own numbers and play, never by trading against another class. Written
-    into the design, the tuning log and `CLAUDE.md`. The Guardian now
-    Shield Slams with every ally above 70% HP; the Rogue Kidney Shots an add
-    attacking anyone. No fight number changed.
-  - **20 Sap cards** accepted until a table test.
-  - **Reactions** written down as an idea, not planned.
-- On the official run (`check --n 3000 --seed 100000`) every check passes:
-  wins 86.4%, 66.4% of fights in 18 to 22 rounds. On the other two confirm
-  ranges only Kidney Shot fails (0.48, 0.49), under "Not met". The slow
-  targets test passes on its seeds, so it is no longer xfail.
-- The rules pages: every class's "How to play" tips rewritten from how the
-  heroes play now; the Mage's Firebolt and the core cast rules updated.
-  Ready for the owner to read.
+## What is going on
+The owner ran the first table test (14 rounds, about 1 hour 15 minutes, the
+owner and Pops playing all four heroes, no goblins). The notes are in
+`docs/playtest-2026-12.md`. They ask for big changes. The owner and the
+assistant are talking the design through, one question at a time. **Nothing
+below is built yet.** No rule, number or rules page has changed since D4c.
 
-## Open for the owner (the tuning log, "Needs a decision")
-- **Kidney Shot** sits on its line (0.48 to 0.54): it and Eviscerate share
-  the Rogue's full combo points, about 2.5 a fight here. "Not met" says why.
-- **The `needed:` check is a man down** (item 18). Without any one hero the
-  party wins under 1%. With one class swapped for a second copy of another,
-  a party with no Druid or no Guardian but a second Mage wins about 85%;
-  every party without a Mage wins 5% or less. The owner may want a
-  different check.
-- **Reactions** (item 19): an idea for Ice Block, Disrupt, maybe Last Stand
-  and Intercede.
-- Older items still open: the Rogue's opening is not a real choice (item 8),
-  the Rogue Kidney Shots the last enemy instead of killing it (item 14),
-  and only the Guardian gives Taunt cards, the old cause of stalemates
-  (item 3).
-- Printable card sheets are a later step.
-- Small known thing: `_firebolt_finishes` (`policies.py`) ignores a
-  controlled enemy at any distance; one already next to her whose stun ends
-  first can make her drop the Firebolt for Frost Nova. Very rare (about
-  0.001 a fight). Fix: ignore a controlled enemy only when it is more than
-  one square away.
+The lab is built (`uv run fastcombat lab`, see `README.md` and the tuning
+log, "The lab"). Use it to see what each change does: `--save before`, make
+the change, `--compare before`.
 
-## Next
-1. The owner reads `rules/` (copies refreshed in the owner's Obsidian vault,
-   `~/Documents/obsidian/main/fast-ttrpg/`, on 2026-11-27; refresh them again
-   after the next change), and answers the open items above.
+## Decided by the owner so far (not yet built, not yet in the design doc)
+- **Rounds:** keep many light rounds, 14 to 20. Do not shrink the fight.
+- **Turns:** the shared steps (cards, resource, moving) stay all-at-once.
+  Actions are taken one hero at a time. Initiative is optional.
+- **Auto-attacks happen on their own**, in the shared phase, every round, on
+  top of the hero's action. Leading option, the owner's. No auto while
+  casting.
+- **No cooldowns counted in rounds.** "Once a fight" or "once a rest" is
+  fine.
+- **Every class has a recover button**: free, not part of the rotation,
+  gives resource back and does something fun. Shield Slam is the model.
+  All the MMO resource patterns (builder and spender, refill, trade,
+  channel, refunds) are welcome across future classes.
+- **The Rogue** is the SWTOR Concealment Operative: melee burst, opens from
+  hiding, builds and spends combo points, switches targets freely. Vanish
+  is an escape, not her rotation. Vanish-in-and-out and DoT rogues are
+  later classes. She should beat the Mage on one target.
+- **Class goals** get written down as hard lines the simulator checks.
+- **Taunt cards come off at the top of the party turn** (same moment as
+  before, easier at the table).
+- The owner likes one die plus a flat bonus more than many dice.
 
-## Working notes
-- Briefs given to subagents live in `.superpowers/sdd/round3/` (git-ignored, this machine only).
-  Everything important from them is in this file and the tuning log.
+## Proposed by the assistant, not yet answered
+- Auto comes after the shared move. Channels (Arcane Volley) keep the auto;
+  casts do not.
+- Loud: a Loud hit takes one Taunt card off; if the enemy then has none, it
+  comes for you on its next turn; Loud is settled at the end of the party
+  turn. (The owner played it this way; the wording is the assistant's.)
+- Single-target abilities become one die plus a bonus (Backstab 1d6+4).
+- Shield Slam's cooldown goes; Evocation and Ice Block become once a fight.
+- The Rogue's recover button is a stim: energy back and a combo point.
+- The class goals table (in the conversation; to go in the design doc):
+  Rogue best on one enemy and loses nothing switching, weakest on groups;
+  Mage best on groups, second on one enemy, control, hates moving; Guardian
+  decides who gets hit, hardest to kill, saves allies; Druid heals ahead
+  and has one catch-up; a later DoT rogue wins fights of 8 rounds or more
+  on one enemy.
+- Disrupt: no limit at all, it just costs your action. The lab shows the
+  3-round cooldown never matters today (nothing moved with it at 0), and
+  once a fight costs 8 points of wins in `stun_lock`.
+- Sap is not broken by a boss's blast (blasts only hit heroes).
+
+## Still to talk through (from the notes)
+1. Table flow: optional initiative, what else to stop tracking.
+2. The Rogue: finishers (Slice and Dice, Rupture, Kidney Shot, Cheap Shot,
+   Garrote ideas), +1 combo point for breaking hiding, the opener and Sap,
+   Backstab from hiding, auto-killing a last sapped enemy.
+3. Survival: Regrowth is weak, the Druid and the Guardian each need an
+   emergency button, too much grit, wiggle room for imperfect play (the lab:
+   a sloppy party wins the Ogre fight 35% against 87%), and whether a
+   healer is required.
+4. The fight: damage Taunt cannot stop, more forced movement, Firebolt
+   Loud or not, new tank ideas (a hook that roots, a "castling" swap).
+
+## What the lab found first (500 fights a row, 2026-12-13)
+- Rogue and Mage are tied on one target (7.2 and 7.0 a round on the dummy);
+  the Mage does 9.0 against 3.8 on a pack.
+- The Rogue cannot pay for anything on 38 to 40% of rounds on one target.
+- The Guardian is under 30% HP for 20 to 41% of rounds in most fights.
+- Heroes walk under one square a round in most fights.
+- Without the Druid the party wins 10% or less almost everywhere (but that
+  is three heroes in a fight sized for four).
+
+## Older open items
+See the tuning log, "Needs a decision". Most will be overtaken by the
+changes above. The vault copies in `~/Documents/obsidian/main/fast-ttrpg/`
+are from 2026-11-27; refresh them after the next change to `rules/`.

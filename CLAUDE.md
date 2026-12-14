@@ -6,7 +6,7 @@ the numbers. The owner's child reads this repo too.
 
 Read in this order: `README.md` (how to run it), `rules/` (the player rules), `docs/tuning-log.md`
 (what the numbers are and why, and what needs the owner's decision), `docs/handoff.md` (where the
-work stands right now), `docs/superpowers/specs/2026-11-24-fast-combat-design.md` (the design).
+work stands right now), `docs/playtest-2026-12.md` (the owner's notes from the first table test), `docs/superpowers/specs/2026-11-24-fast-combat-design.md` (the design).
 
 ## How the owner likes to work
 - Keep notes and memories in this repo (this file, `docs/handoff.md`, the tuning log), not in an
@@ -38,4 +38,6 @@ work stands right now), `docs/superpowers/specs/2026-11-24-fast-combat-design.md
     uv run fastcombat run --n 1000      # play fights and print a summary
     uv run fastcombat check --n 3000 --seed 100000   # every target, pass or fail
     uv run fastcombat rules             # remake rules/ from rules/templates/
+    uv run fastcombat lab               # play every lab fight (lab/), print one table (about 2 minutes)
+    uv run fastcombat lab --save before # ...then after a change: --compare before
     --set abilities.meteor.cost=8       # try one number for one run without editing files
