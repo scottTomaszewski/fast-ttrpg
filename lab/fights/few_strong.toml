@@ -1,0 +1,33 @@
+# A lab fight. For measuring only: nobody plays this at the table.
+# Three elites, each with real HP and a real hit: no boss to hold, nothing weak to mop up.
+name = "A few strong enemies"
+width = 16
+height = 12
+extra_starts = [[2, 7], [1, 6], [2, 6], [1, 8]]
+boss_script = []
+
+[hero_starts]
+guardian = [3, 6]
+rogue = [2, 5]
+druid = [1, 7]
+mage = [1, 5]
+
+[enemy_types.knight]
+tier = "elite"
+hp = 100
+damage = 16
+move = 4
+range = 1
+prefers = "nearest"
+
+[[spawns]]
+type = "knight"
+pos = [10, 4]
+
+[[spawns]]
+type = "knight"
+pos = [11, 6]
+
+[[spawns]]
+type = "knight"
+pos = [10, 8]

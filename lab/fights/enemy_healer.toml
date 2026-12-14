@@ -1,0 +1,55 @@
+# A lab fight. For measuring only: nobody plays this at the table.
+# A boss with two healers behind it. Each heals it every 4 rounds, two rounds apart.
+# Do the heroes kill or stop the healers first?
+name = "The enemy healer"
+width = 16
+height = 12
+extra_starts = [[2, 7], [1, 6], [2, 6], [1, 8]]
+boss_script = []
+
+[hero_starts]
+guardian = [3, 6]
+rogue = [2, 5]
+druid = [1, 7]
+mage = [1, 5]
+
+[enemy_types.warlord]
+tier = "boss"
+hp = 180
+dice = [2, 6]
+bonus = 11
+move = 4
+range = 1
+prefers = "backline"
+
+[enemy_types.mender_a]
+hp = 34
+damage = 2
+move = 4
+range = 8
+prefers = "random"
+cast_first = 2
+cast_every = 4
+cast_heal = 30
+
+[enemy_types.mender_b]
+hp = 34
+damage = 2
+move = 4
+range = 8
+prefers = "random"
+cast_first = 4
+cast_every = 4
+cast_heal = 30
+
+[[spawns]]
+type = "warlord"
+pos = [11, 6]
+
+[[spawns]]
+type = "mender_a"
+pos = [13, 3]
+
+[[spawns]]
+type = "mender_b"
+pos = [13, 9]

@@ -17,6 +17,12 @@ party turn to get out of the way, get ready for it, or break it with
 Disrupt or a stun. A throw is not announced: it happens at once, in the
 boss's turn. A stomp is a small blast around the boss that also stuns
 every hero it hits.
+
+Three more things are only used by the lab fights in `lab/fights/`, never
+at the table so far. A blast or a stomp with `aim = "hero"` is centred on a
+random hero's square instead of the boss's. A pulse is not announced and
+cannot be dodged: it hits every hero who is up, in the boss's turn. And an
+enemy with `stun_cards` stuns the hero its plain hit lands on.
 """
 
 from fastcombat.combat import add_stack, damage_hero, stun_hero, tick_stacks
@@ -31,6 +37,7 @@ def gm_turn(state: FightState) -> None:
     land_announced(state)
     _spawn(state)
     for enemy in sorted(state.living_enemies(), key=lambda enemy: enemy.id):
+        state.tally.enemy_turns += 1
         if enemy.controlled:
             # A stunned, sapped or sheeped enemy does nothing, so it is
             # attacking nobody: it forgets who it went for last turn, and
@@ -47,6 +54,7 @@ def gm_turn(state: FightState) -> None:
 
 def _count_turn_lost(state: FightState, enemy: Enemy) -> None:
     """Write down, for the report, which control cards cost `enemy` this turn."""
+    state.tally.enemy_turns_lost += 1
     lost = state.tally.rounds_out
     for name in CONTROL_STACKS:
         if name in enemy.stacks:
@@ -158,7 +166,10 @@ def _boss_cast(state: FightState, boss: Enemy) -> Announced | None:
         if not _due(state, step.first, step.every):
             continue
         if step.kind in ("blast", "stomp"):
-            area = within(boss.pos, step.radius, state.fight.width, state.fight.height)
+            centre = _centre(state, boss, step)
+            if centre is None:
+                continue
+            area = within(centre, step.radius, state.fight.width, state.fight.height)
             return Announced(
                 step.name, step.kind, lands, None, frozenset(area), step.dice, stun=step.stun
             )
@@ -167,6 +178,30 @@ def _boss_cast(state: FightState, boss: Enemy) -> Announced | None:
                 step.name, "heavy", lands, boss.target, frozenset(), step.dice
             )
     return None
+
+
+def _centre(state: FightState, boss: Enemy, step: ScriptStep) -> tuple[int, int] | None:
+    """The square a blast or a stomp is centred on: the boss's own, or with
+    `aim = "hero"` the square of a random hero it can see (a die with one
+    side for each, counting them in id order). None if it can see nobody."""
+    if step.aim == "self":
+        return boss.pos
+    seen = sorted(seen_heroes(state), key=lambda hero: hero.id)
+    if not seen:
+        return None
+    return seen[state.dice.roll(len(seen)) - 1].pos
+
+
+def pulse(state: FightState, step: ScriptStep) -> None:
+    """A pulse hits every hero who is up, wherever they stand.
+
+    One roll for everyone, like a blast, but nobody can walk out of it and
+    it is not announced, so it cannot be broken. It is not an attack on
+    anyone: it gives a Guardian no grit.
+    """
+    amount = state.dice.roll_many(*step.dice)
+    for hero in sorted(state.up_heroes(), key=lambda hero: hero.id):
+        damage_hero(state, hero, amount, attacker=None)
 
 
 def _mend_due(state: FightState, enemy: Enemy) -> bool:
@@ -235,6 +270,8 @@ def _take_turn(state: FightState, enemy: Enemy) -> None:
         for step in state.fight.boss_script:
             if step.kind == "throw" and _due(state, step.first, step.every):
                 throw(state, enemy, step)
+            if step.kind == "pulse" and _due(state, step.first, step.every):
+                pulse(state, step)
     enemy.pulled_by = None
 
 
@@ -243,7 +280,7 @@ def _hit(state: FightState, enemy: Enemy, hero: Hero) -> None:
 
     Most enemies hit for a set number. One with dice (like the boss) rolls
     them instead. A poisoner also hands over poison cards, unless the hit
-    took the hero down.
+    took the hero down. An enemy with `stun_cards` stuns the hero too.
     """
     spec = enemy.spec
     if spec.dice[0] > 0:
@@ -253,3 +290,5 @@ def _hit(state: FightState, enemy: Enemy, hero: Hero) -> None:
     damage_hero(state, hero, amount, attacker=enemy)
     if spec.poison_cards > 0 and hero.up:
         add_stack(hero, "poison", spec.poison_cards, spec.poison_value)
+    if spec.stun_cards > 0:
+        stun_hero(state, hero, spec.stun_cards)

@@ -1,0 +1,75 @@
+# A lab fight. For measuring only: nobody plays this at the table.
+# Twelve weak enemies at once: who does the damage to a crowd, and can the tank hold it?
+name = "The pack"
+width = 16
+height = 12
+extra_starts = [[2, 7], [1, 6], [2, 6], [1, 8]]
+boss_script = []
+
+[hero_starts]
+guardian = [3, 6]
+rogue = [2, 5]
+druid = [1, 7]
+mage = [1, 5]
+
+[enemy_types.rat]
+hp = 18
+damage = 5
+move = 5
+range = 1
+prefers = "nearest"
+
+[enemy_types.sneak]     # these ones run past the tank
+hp = 18
+damage = 5
+move = 6
+range = 1
+prefers = "backline"
+
+[[spawns]]
+type = "rat"
+pos = [9, 3]
+
+[[spawns]]
+type = "rat"
+pos = [9, 4]
+
+[[spawns]]
+type = "rat"
+pos = [9, 5]
+
+[[spawns]]
+type = "rat"
+pos = [9, 6]
+
+[[spawns]]
+type = "rat"
+pos = [9, 7]
+
+[[spawns]]
+type = "rat"
+pos = [9, 8]
+
+[[spawns]]
+type = "rat"
+pos = [11, 5]
+
+[[spawns]]
+type = "rat"
+pos = [11, 7]
+
+[[spawns]]
+type = "sneak"
+pos = [10, 2]
+
+[[spawns]]
+type = "sneak"
+pos = [10, 9]
+
+[[spawns]]
+type = "sneak"
+pos = [12, 4]
+
+[[spawns]]
+type = "sneak"
+pos = [12, 8]

@@ -77,6 +77,7 @@ otherwise: "a downed ally" is one who is down. "Lowest" for allies means
 the lowest share of their max HP. A squishy hero is a Druid or a Mage.
 """
 
+import random
 from dataclasses import replace
 from typing import Protocol
 
@@ -164,6 +165,38 @@ class AutoOnly:
         if enemy is None or distance(hero.pos, enemy.pos) > reach:
             return Action("none")
         return Action("auto", target=enemy.id)
+
+
+class Sloppy:
+    """A hero who plays another policy, but makes mistakes.
+
+    In each act step, with the chance `share` (0.25 is one turn in four),
+    the hero does the plain thing instead of the best thing: an auto-attack
+    on the nearest enemy in reach, or nothing if none is in reach. That is
+    what `AutoOnly` does. Moving is never a mistake, and a hero in the
+    middle of a cast or a channel carries on with it.
+
+    The mistakes come from `rng`, the hero's own luck, never from the
+    fight's dice. Anything else asked of it (like a Rogue's `opening`) is
+    passed on to the policy it plays.
+    """
+
+    def __init__(self, inner: Policy, share: float, rng: random.Random):
+        self.inner = inner
+        self.share = share
+        self.rng = rng
+        self.plain = AutoOnly()
+
+    def move(self, state: FightState, hero: Hero) -> Pos:
+        return self.inner.move(state, hero)
+
+    def act(self, state: FightState, hero: Hero) -> Action:
+        if hero.cast is None and self.rng.random() < self.share:
+            return self.plain.act(state, hero)
+        return self.inner.act(state, hero)
+
+    def __getattr__(self, name: str):
+        return getattr(self.inner, name)
 
 
 class _ClassPolicy:

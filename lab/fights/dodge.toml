@@ -1,0 +1,43 @@
+# A lab fight. For measuring only: nobody plays this at the table.
+# Movement forced by area attacks: every other round the boss marks a blast on a
+# random hero's square, and now and then one around itself.
+name = "Dodge the fire"
+width = 16
+height = 12
+extra_starts = [[2, 7], [1, 6], [2, 6], [1, 8]]
+
+[hero_starts]
+guardian = [3, 6]
+rogue = [2, 5]
+druid = [1, 7]
+mage = [1, 5]
+
+[enemy_types.pyro]
+tier = "boss"
+hp = 260
+dice = [2, 6]
+bonus = 6
+move = 4
+range = 1
+prefers = "backline"
+
+[[spawns]]
+type = "pyro"
+pos = [11, 6]
+
+[[boss_script]]
+name = "fire_ring"     # announced blast around the boss
+kind = "blast"
+first = 5
+every = 6
+radius = 2
+dice = [5, 6]
+
+[[boss_script]]
+name = "fire_rain"     # announced blast on a random hero's square
+kind = "blast"
+aim = "hero"
+first = 1
+every = 2
+radius = 2
+dice = [5, 6]

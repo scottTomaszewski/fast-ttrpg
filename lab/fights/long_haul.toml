@@ -1,0 +1,26 @@
+# A lab fight. For measuring only: nobody plays this at the table.
+# One enemy with a huge pile of HP that hits a little softer: who runs dry in a long fight?
+name = "The long haul"
+width = 16
+height = 12
+extra_starts = [[2, 7], [1, 6], [2, 6], [1, 8]]
+boss_script = []
+
+[hero_starts]
+guardian = [3, 6]
+rogue = [2, 5]
+druid = [1, 7]
+mage = [1, 5]
+
+[enemy_types.titan]
+tier = "boss"
+hp = 720
+dice = [2, 6]
+bonus = 6
+move = 4
+range = 1
+prefers = "backline"
+
+[[spawns]]
+type = "titan"
+pos = [11, 6]

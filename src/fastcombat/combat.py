@@ -136,6 +136,7 @@ def damage_hero(
     lowest = 1 if "last_stand" in hero.stacks else 0
     taken = max(0, min(taken, hero.hp - lowest))
     hero.hp -= taken
+    state.tally.damage_taken[hero.id] += taken
 
     if attacker is not None and not blast and hero.cls == "guardian":
         pool = state.numbers.heroes[hero.cls].pool
@@ -184,7 +185,8 @@ def heal_hero(state: FightState, healer_id: str, target: Hero, amount: int) -> i
     """`healer_id` heals `target` by `amount`. Gives back the HP really healed.
 
     Any heal gets a downed hero up, on `amount` HP. Nobody can heal a hero
-    who is out. Healing past max HP is not counted.
+    who is out. Healing past max HP is not counted as healing: it is
+    written down apart, as overhealing.
     """
     if target.out or amount <= 0:
         return 0
@@ -195,6 +197,7 @@ def heal_hero(state: FightState, healer_id: str, target: Hero, amount: int) -> i
         healed = min(amount, target.max_hp - target.hp)
         target.hp += healed
     state.tally.healing[healer_id] += healed
+    state.tally.overhealing[healer_id] += amount - healed
     return healed
 
 

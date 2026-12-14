@@ -1,0 +1,50 @@
+# A lab fight. For measuring only: nobody plays this at the table.
+# Magic users: a warlock who hits from far away and announces a big spell on one
+# hero, and two adepts who poison. Nothing here has to walk up to anyone.
+name = "The casters"
+width = 16
+height = 12
+extra_starts = [[2, 7], [1, 6], [2, 6], [1, 8]]
+
+[hero_starts]
+guardian = [3, 6]
+rogue = [2, 5]
+druid = [1, 7]
+mage = [1, 5]
+
+[enemy_types.warlock]
+tier = "boss"
+hp = 200
+dice = [2, 6]
+bonus = 5
+move = 3
+range = 8
+prefers = "random"
+
+[enemy_types.adept]
+hp = 34
+damage = 3
+move = 4
+range = 8
+prefers = "random"
+poison_cards = 3
+poison_value = 3
+
+[[spawns]]
+type = "warlock"
+pos = [12, 6]
+
+[[spawns]]
+type = "adept"
+pos = [13, 3]
+
+[[spawns]]
+type = "adept"
+pos = [13, 9]
+
+[[boss_script]]
+name = "doom_bolt"     # announced; lands on whoever the warlock shot at
+kind = "heavy"
+first = 2
+every = 3
+dice = [7, 6]

@@ -1,0 +1,92 @@
+# The lab: the test fights, who plays them, and how. See `src/fastcombat/lab.py`.
+# Nothing here is a game number. These fights are for measuring only.
+
+fights = 500           # fights played for each row
+seed = 900000          # the first seed; every row plays the same seeds
+low_hp = 0.30          # a hero under this share of their HP is "low"
+main_party = "full"    # the per-hero tables are about this party
+
+# A party with no list of its own under a scenario is played by these.
+every_scenario = ["full", "sloppy", "no_guardian", "no_rogue", "no_druid", "no_mage"]
+
+# When two runs are compared, a number has moved only if the change is more
+# than this many standard errors (so it is not just luck)...
+[compare]
+sigmas = 3
+min_share = 0.03       # ...and at least 3 points for a share...
+min_number = 0.3       # ...or 0.3 for any other number.
+
+[parties.full]
+heroes = ["guardian", "rogue", "druid", "mage"]
+
+# The same four, but each hero makes a mistake one turn in four: a plain
+# auto-attack instead of the best thing to do.
+[parties.sloppy]
+heroes = ["guardian", "rogue", "druid", "mage"]
+sloppy = 0.25
+
+[parties.no_guardian]
+heroes = ["rogue", "druid", "mage"]
+
+[parties.no_rogue]
+heroes = ["guardian", "druid", "mage"]
+
+[parties.no_druid]
+heroes = ["guardian", "rogue", "mage"]
+
+[parties.no_mage]
+heroes = ["guardian", "rogue", "druid"]
+
+# The tank and one damage dealer, for the dummy.
+[parties.tank_rogue]
+heroes = ["guardian", "rogue"]
+
+[parties.tank_mage]
+heroes = ["guardian", "mage"]
+
+# The rows of the table, in order. A scenario's fight is lab/fights/NAME.toml
+# unless it says another file.
+
+[scenarios.ogre_warlord]
+stresses = "the real test fight, here to compare the others with"
+fight = "game/fights/ogre_warlord.toml"
+
+[scenarios.one_tough]
+stresses = "one tough enemy: pure single-target damage"
+
+[scenarios.long_haul]
+stresses = "a long fight against one enemy: who runs dry"
+
+[scenarios.dummy]
+stresses = "the tank and one damage dealer on a dummy: clean single-target damage"
+parties = ["full", "tank_rogue", "tank_mage"]
+
+[scenarios.pack]
+stresses = "a pack of twelve weak enemies"
+
+[scenarios.few_strong]
+stresses = "three strong enemies and no boss"
+
+[scenarios.all_melee]
+stresses = "five enemies that all walk up and hit"
+
+[scenarios.ranged]
+stresses = "five archers that shoot whoever they like"
+
+[scenarios.chase]
+stresses = "fast enemies that chase the soft heroes"
+
+[scenarios.enemy_healer]
+stresses = "a boss with two healers"
+
+[scenarios.casters]
+stresses = "enemy magic users: ranged hits, poison, one big announced spell"
+
+[scenarios.stun_lock]
+stresses = "lots of enemy crowd control: stuns on hit and a stomp"
+
+[scenarios.dodge]
+stresses = "blasts on the heroes' squares: moving out of area attacks"
+
+[scenarios.party_damage]
+stresses = "damage on every hero every round that nobody can dodge"

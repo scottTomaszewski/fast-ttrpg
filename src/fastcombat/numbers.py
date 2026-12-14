@@ -31,7 +31,8 @@ class NumbersError(ValueError):
 RESOURCES = ("grit", "energy", "mana")
 TIERS = ("normal", "elite", "boss", "fodder")
 PREFERS = ("nearest", "backline", "random")
-KINDS = ("blast", "heavy", "throw", "stomp")
+KINDS = ("blast", "heavy", "throw", "stomp", "pulse")
+AIMS = ("self", "hero")  # where a blast or a stomp is centred
 SHARED = "shared"  # an ability's `hero` when any hero may use it
 HAUL_UP = "haul_up"  # hauling an ally up is counted with the abilities, under this name
 
@@ -106,6 +107,7 @@ class EnemySpec:
     cast_every: int = 0  # rounds between its heals of the boss
     cast_first: int = 0  # the round of its first heal
     cast_heal: int = 0
+    stun_cards: int = 0  # stun cards its plain hit gives the hero (lab fights only, so far)
 
 
 @dataclass(frozen=True)
@@ -134,6 +136,9 @@ class ScriptStep:
     dice: tuple[int, int]
     radius: int = 0
     stun: int = 0  # stun cards a stomp gives each hero it hits
+    # Where a blast or a stomp is centred: "self" is the boss's own square,
+    # "hero" is the square of a random hero it can see (lab fights only, so far).
+    aim: str = "self"
 
 
 @dataclass(frozen=True)
@@ -241,6 +246,7 @@ def load_fight(path: Path) -> FightDef:
     for i, table in enumerate(_check(raw["boss_script"], list, "boss_script")):
         step = _build(ScriptStep, table, f"boss_script[{i}]")
         _check_word(step.kind, KINDS, f"boss_script[{i}].kind")
+        _check_word(step.aim, AIMS, f"boss_script[{i}].aim")
         # Rounds count from 1, and a step has to wait at least one round to
         # come up again: with 0 it could never be worked out when it is due.
         _check_at_least(step.first, 1, f"boss_script[{i}].first")

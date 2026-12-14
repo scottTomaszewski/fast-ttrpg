@@ -1,0 +1,48 @@
+# A lab fight. For measuring only: nobody plays this at the table.
+# Five enemies that all have to walk up and hit: the tank's best case.
+name = "All melee"
+width = 16
+height = 12
+extra_starts = [[2, 7], [1, 6], [2, 6], [1, 8]]
+boss_script = []
+
+[hero_starts]
+guardian = [3, 6]
+rogue = [2, 5]
+druid = [1, 7]
+mage = [1, 5]
+
+[enemy_types.thug]
+hp = 45
+damage = 10
+move = 4
+range = 1
+prefers = "nearest"
+
+[enemy_types.bruiser]
+tier = "elite"
+hp = 80
+damage = 16
+move = 3
+range = 1
+prefers = "nearest"
+
+[[spawns]]
+type = "thug"
+pos = [10, 3]
+
+[[spawns]]
+type = "thug"
+pos = [10, 5]
+
+[[spawns]]
+type = "thug"
+pos = [10, 7]
+
+[[spawns]]
+type = "thug"
+pos = [10, 9]
+
+[[spawns]]
+type = "bruiser"
+pos = [12, 6]

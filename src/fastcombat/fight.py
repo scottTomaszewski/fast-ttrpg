@@ -46,6 +46,9 @@ class FightResult:
     # The control cards ("stun", "sap", "sheep") on enemies still alive at
     # the end, one entry for each enemy and kind. Empty after a win.
     controlled_at_end: list[str]
+    # The HP the heroes had left at the end, all added together, as a share
+    # of their full HP. 0 when the whole party fell.
+    hp_left: float = 0.0
 
 
 def run_fight(
@@ -75,6 +78,7 @@ def run_fight(
         if outcome is None:
             gm_turn(state)
             outcome = _outcome(state, spawns_from=number + 1)
+        _write_down_hp(state)
         if outcome is not None:
             return _result(state, party, seed, won=outcome, timeout=False)
     return _result(state, party, seed, won=False, timeout=True)
@@ -114,6 +118,8 @@ def party_turn(state: FightState, policies: dict[str, Policy]) -> None:
 
     for hero in heroes:
         if hero.up:
+            if hero.stunned and not hero.iced:
+                state.tally.stunned_rounds[hero.id] += 1
             _act(state, hero, policies[hero.id].act(state, hero))
 
     _write_down_resources(state, heroes)
@@ -178,6 +184,7 @@ def _move(state: FightState, hero: Hero, dest: Pos) -> None:
     on_the_map = on_map(dest, state.fight.width, state.fight.height)
     close_enough = distance(hero.pos, dest) <= state.numbers.rules["hero_move"]
     if on_the_map and close_enough and dest not in state.occupied():
+        state.tally.squares_moved[hero.id] += distance(hero.pos, dest)
         hero.pos = dest
 
 
@@ -238,6 +245,14 @@ def _write_down_resources(state: FightState, heroes: list[Hero]) -> None:
             tally.starved_rounds[hero.id] += 1
 
 
+def _write_down_hp(state: FightState) -> None:
+    """At the end of a round: each hero's share of their full HP goes in the
+    tally. A hero who is down or out counts as 0."""
+    for hero in state.heroes.values():
+        share = hero.hp / hero.max_hp if hero.up else 0.0
+        state.tally.hp_by_round[hero.id].append(share)
+
+
 def _cheapest_cost(numbers: Numbers, cls: str) -> int | None:
     """The lowest cost above 0 among the class's own abilities (not benched
     ones), or None if none costs anything."""
@@ -281,6 +296,8 @@ def _result(
         controlled_at_end=[
             name for e in state.living_enemies() for name in CONTROL_STACKS if name in e.stacks
         ],
+        hp_left=sum(hero.hp for hero in state.heroes.values() if hero.up)
+        / sum(hero.max_hp for hero in state.heroes.values()),
     )
 
 

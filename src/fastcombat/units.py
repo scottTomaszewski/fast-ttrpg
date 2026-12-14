@@ -129,6 +129,15 @@ class Tally:
     # GM turns enemies lost to control cards, by card name ("stun", "sap",
     # "sheep"), all enemies added together. Not by hero id.
     rounds_out: dict[str, int] = field(default_factory=dict)
+    # The rest is for the lab (`lab.py`). By hero id:
+    damage_taken: dict[str, int] = field(default_factory=dict)  # HP each hero lost
+    overhealing: dict[str, int] = field(default_factory=dict)  # healing past full HP, by healer
+    squares_moved: dict[str, int] = field(default_factory=dict)  # squares walked in move steps
+    stunned_rounds: dict[str, int] = field(default_factory=dict)  # act steps lost to a stun
+    # Each hero's share of max HP at the end of each round (0 when down or out).
+    hp_by_round: dict[str, list[float]] = field(default_factory=dict)
+    enemy_turns: int = 0  # turns the enemies had, all enemies added together
+    enemy_turns_lost: int = 0  # how many of those a stun, sap or sheep took away
 
     @classmethod
     def for_heroes(cls, hero_ids: list[str]) -> "Tally":
@@ -143,6 +152,11 @@ class Tally:
             starved_rounds={h: 0 for h in hero_ids},
             up_rounds={h: 0 for h in hero_ids},
             uses={h: {} for h in hero_ids},
+            damage_taken={h: 0 for h in hero_ids},
+            overhealing={h: 0 for h in hero_ids},
+            squares_moved={h: 0 for h in hero_ids},
+            stunned_rounds={h: 0 for h in hero_ids},
+            hp_by_round={h: [] for h in hero_ids},
         )
 
     def count_use(self, hero_id: str, ability_id: str) -> None:

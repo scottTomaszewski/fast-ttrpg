@@ -8,6 +8,8 @@
                        ability should be used
     fastcombat rules   makes the player rules in rules/ from their templates,
                        with the numbers from the game files
+    fastcombat lab     plays the whole set of lab fights (see `lab.py`), prints
+                       one table, saves it, and can compare it with a saved run
 
 `run` and `check` read the real game files (`game/numbers.toml` and
 `game/fights/`) unless told to read others. `--set` changes one number for
@@ -24,6 +26,7 @@ from dataclasses import asdict
 from pathlib import Path
 
 from fastcombat.fight import FightResult, run_fight
+from fastcombat.lab import LAB, lab_command
 from fastcombat.numbers import (
     FightDef,
     Numbers,
@@ -93,6 +96,12 @@ def main(argv: list[str] | None = None) -> int:
     args = _parser().parse_args(argv)
     if args.command == "rules":
         return _rules()
+    if args.command == "lab":
+        try:
+            return lab_command(args, _overrides(args.set))
+        except (NumbersError, ValueError, OSError) as error:
+            print(f"fastcombat: {error}", file=sys.stderr)
+            return 2
     try:
         setup = _Setup(args)
     except (NumbersError, ValueError, OSError) as error:
@@ -203,6 +212,38 @@ def _parser() -> argparse.ArgumentParser:
         "rules",
         help="make the player rules in rules/ from rules/templates/, with the "
         "numbers from game/ (run it after changing a number)",
+    )
+    lab = commands.add_parser(
+        "lab",
+        help="play every lab fight with every party, print one table, save it "
+        "under out/lab/, and compare it with a saved run",
+    )
+    lab.add_argument("--lab", default=str(LAB / "lab.toml"), help="the lab file (default: lab/lab.toml)")
+    lab.add_argument("--n", type=int, help="fights for each row (default: `fights` in the lab file)")
+    lab.add_argument("--seed", type=int, help="the first seed (default: `seed` in the lab file)")
+    lab.add_argument("--only", metavar="NAMES", help="only these scenarios, with commas")
+    lab.add_argument(
+        "--show", metavar="PARTY", help="the party the per-hero tables are about (default: the main party)"
+    )
+    lab.add_argument("--jobs", type=int, help="rows played at the same time (default: one for each CPU)")
+    lab.add_argument("--save", metavar="NAME", help="also save the results as out/lab/NAME.json")
+    lab.add_argument(
+        "--compare",
+        metavar="NAME",
+        help="after the run, list what moved since the saved run NAME (a name "
+        "under out/lab/, like `latest` for the run before this one, or a path)",
+    )
+    lab.add_argument(
+        "--numbers",
+        default=str(GAME / "numbers.toml"),
+        help="the numbers file to read (default: game/numbers.toml)",
+    )
+    lab.add_argument(
+        "--set",
+        action="append",
+        default=[],
+        metavar="KEY=VALUE",
+        help="change one number in the numbers file for this run only, like abilities.meteor.cost=12",
     )
     return parser
 

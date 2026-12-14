@@ -1,0 +1,33 @@
+# A lab fight. For measuring only: nobody plays this at the table.
+# Every round the boss hurts every hero a little, wherever they stand. Taunt does
+# not stop it and nobody can walk out of it. Can the healer keep up?
+name = "Damage nobody can dodge"
+width = 16
+height = 12
+extra_starts = [[2, 7], [1, 6], [2, 6], [1, 8]]
+
+[hero_starts]
+guardian = [3, 6]
+rogue = [2, 5]
+druid = [1, 7]
+mage = [1, 5]
+
+[enemy_types.furnace]
+tier = "boss"
+hp = 240
+dice = [2, 6]
+bonus = 5
+move = 4
+range = 1
+prefers = "backline"
+
+[[spawns]]
+type = "furnace"
+pos = [11, 6]
+
+[[boss_script]]
+name = "heat"          # not announced; hits every hero
+kind = "pulse"
+first = 1
+every = 1
+dice = [1, 4]

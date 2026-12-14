@@ -1,0 +1,55 @@
+# A lab fight. For measuring only: nobody plays this at the table.
+# Lots of enemy crowd control: two hexers whose every hit stuns, and a boss whose
+# stomp stuns everyone near it. How many turns do the heroes lose?
+name = "Stun lock"
+width = 16
+height = 12
+extra_starts = [[2, 7], [1, 6], [2, 6], [1, 8]]
+
+[hero_starts]
+guardian = [3, 6]
+rogue = [2, 5]
+druid = [1, 7]
+mage = [1, 5]
+
+[enemy_types.jailer]
+tier = "boss"
+hp = 150
+dice = [2, 6]
+bonus = 5
+move = 4
+range = 1
+prefers = "backline"
+
+[enemy_types.hexer]
+hp = 36
+damage = 2
+move = 4
+range = 8
+prefers = "random"
+stun_cards = 1
+
+[[spawns]]
+type = "jailer"
+pos = [11, 6]
+
+[[spawns]]
+type = "hexer"
+pos = [13, 3]
+
+[[spawns]]
+type = "hexer"
+pos = [13, 9]
+
+[[spawns]]
+type = "hexer"
+pos = [14, 6]
+
+[[boss_script]]
+name = "stomp"
+kind = "stomp"
+first = 3
+every = 3
+radius = 2
+dice = [1, 6]
+stun = 1

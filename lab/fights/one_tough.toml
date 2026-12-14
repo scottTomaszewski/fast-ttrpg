@@ -1,0 +1,26 @@
+# A lab fight. For measuring only: nobody plays this at the table.
+# One big enemy and nothing else: who does the damage to a single target?
+name = "One tough enemy"
+width = 16
+height = 12
+extra_starts = [[2, 7], [1, 6], [2, 6], [1, 8]]
+boss_script = []
+
+[hero_starts]
+guardian = [3, 6]
+rogue = [2, 5]
+druid = [1, 7]
+mage = [1, 5]
+
+[enemy_types.champion]
+tier = "boss"
+hp = 340
+dice = [2, 6]
+bonus = 10
+move = 4
+range = 1
+prefers = "backline"
+
+[[spawns]]
+type = "champion"
+pos = [11, 6]

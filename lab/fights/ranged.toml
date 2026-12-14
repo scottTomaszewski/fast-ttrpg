@@ -1,0 +1,41 @@
+# A lab fight. For measuring only: nobody plays this at the table.
+# Five archers who never need to come close, and shoot whoever they like:
+# the tank cannot stand in the way.
+name = "All ranged"
+width = 16
+height = 12
+extra_starts = [[2, 7], [1, 6], [2, 6], [1, 8]]
+boss_script = []
+
+[hero_starts]
+guardian = [3, 6]
+rogue = [2, 5]
+druid = [1, 7]
+mage = [1, 5]
+
+[enemy_types.archer]
+hp = 55
+damage = 7
+move = 4
+range = 8
+prefers = "random"
+
+[[spawns]]
+type = "archer"
+pos = [12, 2]
+
+[[spawns]]
+type = "archer"
+pos = [13, 4]
+
+[[spawns]]
+type = "archer"
+pos = [13, 6]
+
+[[spawns]]
+type = "archer"
+pos = [13, 8]
+
+[[spawns]]
+type = "archer"
+pos = [12, 10]
